@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Manager - Documentation</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --heading: #58a6ff;
+            --accent: #238636;
+            --accent-hover: #2ea043;
+            --code-bg: #1e1e1e;
+            --warn: #d29922;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--heading);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #8b949e;
+        }
+
+        nav {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        section {
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--heading);
+            margin: 28px 0 12px;
+        }
+
+        p {
+            margin-bottom: 14px;
+        }
+
+        ul, ol {
+            margin: 0 0 16px 24px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 0.9rem;
+            background-color: rgba(110, 118, 129, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #e6edf3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--surface);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        tr:hover td {
+            background-color: rgba(177, 186, 196, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-stable {
+            background-color: rgba(35, 134, 54, 0.2);
+            color: #3fb950;
+            border: 1px solid rgba(35, 134, 54, 0.4);
+        }
+
+        .badge-rust {
+            background-color: rgba(222, 165, 132, 0.2);
+            color: #ffa657;
+            border: 1px solid rgba(222, 165, 132, 0.4);
+        }
+
+        .diagram {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            color: #e6edf3;
+        }
+
+        .module-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .module-card h4 {
+            color: var(--heading);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .module-card p {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            padding: 30px 0;
+            text-align: center;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            nav ul {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Project Manager</h1>
+            <p>A lightweight, cross-platform project manager CLI built with Rust</p>
+            <p style="margin-top: 10px;">
+                <span class="badge badge-stable">Stable</span>
+                <span class="badge badge-rust">Rust 2024</span>
+            </p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#modules">Modules</a></li>
+                <li><a href="#installation">Installation</a></li>
+                <li><a href="#usage">Usage</a></li>
+                <li><a href="#configuration">Configuration</a></li>
+                <li><a href="#examples">Examples</a></li>
+                <li><a href="#development">Development</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section id="overview">
+            <div class="container">
+                <h2>Overview</h2>
+                <p><strong>Project Manager</strong> is a command-line tool designed to simplify project initialization, command execution, and configuration management across different operating systems. It provides a unified interface for common project workflows regardless of whether you are on Windows, macOS, or Linux.</p>
+                <p>The tool automatically detects your environment, offers intuitive subcommands via a modern CLI parser, and can execute arbitrary shell commands on your behalf. It also supports a JSON-based configuration layer for extensibility.</p>
+
+                <h3>Key Features</h3>
+                <ul>
+                    <li>Cross-platform environment detection (OS type, architecture, project root)</li>
+                    <li>Structured CLI with subcommands using <code>clap</code> derive macros</li>
+                    <li>Shell command execution with stdout/stderr passthrough</li>
+                    <li>JSON configuration loading and key-value management</li>
+                    <li>Minimal, zero-configuration startup</li>
+                    <li>Written in Rust for safety, speed, and portability</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="architecture">
+            <div class="container">
+                <h2>Architecture</h2>
+                <p>The application follows a layered architecture with clear separation of concerns across four primary modules. The <code>main</code> binary acts as the entry point, delegating initialization and command routing to the library modules.</p>
+
+                <div class="diagram">main.rs
+  ├── init::init()          # Environment detection and bootstrapping
+  └── terminal::cli()       # CLI parsing and command dispatch
+        ├── Commands::Init
+        ├── Commands::Run     └─► process::main(cmd)
+        └── Commands::Config
+              └── load_config()</div>
+
+                <h3>Data Flow</h3>
+                <ol>
+                    <li><strong>Startup:</strong> The binary invokes <code>init::init()</code>, which constructs an <code>Env</code> struct by querying the OS and filesystem.</li>
+                    <li><strong>CLI Parsing:</strong> <code>terminal::cli()</code> uses <code>clap</code> to parse arguments into a strongly-typed <code>Cli</code> struct.</li>
+                    <li><strong>Dispatch:</strong> Based on the subcommand, control flows to process execution, configuration management, or initialization routines.</li>
+                    <li><strong>I/O:</strong> Output is streamed directly to stdout/stderr. Errors propagate up the call stack and are displayed to the user.</li>
+                </ol>
+
+                <h3>Dependency Graph</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Crate</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>clap</code></td>
+                            <td>Argument parsing and subcommand routing (derive API)</td>
+                        </tr>
+                        <tr>
+                            <td><code>os_info</code></td>
+                            <td>OS type and version detection</td>
+                        </tr>
+                        <tr>
+                            <td><code>serde</code> / <code>serde_json</code></td>
+                            <td>Serialization and deserialization of configuration data</td>
+                        </tr>
+                        <tr>
+                            <td><code>json</code></td>
+                            <td>Legacy JSON utilities (available for future use)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="modules">
+            <div class="container">
+                <h2>Modules</h2>
+                <p>Each module encapsulates a distinct responsibility. Together they form the complete project manager.</p>
+
+                <div class="module-card">
+                    <h4>init</h4>
+                    <p>Handles application bootstrap. Calls <code>os::Env::detect()</code> to gather environment metadata, prints diagnostic information, and returns the populated environment struct for downstream use.</p>
+                </div>
+
+                <div class="module-card">
+                    <h4>os</h4>
+                    <p>Provides OS detection and filesystem utilities. The <code>Env</code> struct captures <code>os_type</code>, <code>project_root_dir</code>, and <code>architecture</code>. The <code>write_file</code> function offers a safe abstraction for creating and writing files.</p>
+                </div>
+
+                <div class="module-card">
+                    <h4>process</h4>
+                    <p>Executes external commands. Accepts a vector of strings representing the program and its arguments, spawns the process via <code>std::process::Command</code>, and streams output directly to the terminal.</p>
+                </div>
+
+                <div class="module-card">
+                    <h4>terminal</h4>
+                    <p>The user-facing CLI layer. Defines the <code>Cli</code> and <code>Commands</code> types with <code>clap</code> derives, handles configuration loading via <code>Conf</code>, and dispatches user intent to the appropriate module.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="installation">
+            <div class="container">
+                <h2>Installation</h2>
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li><strong>Rust</strong> >= 1.75 (edition 2024)</li>
+                    <li><strong>Cargo</strong> (comes with Rust)</li>
+                    <li>A C toolchain (<code>link.exe</code> on Windows, or use the GNU toolchain)</li>
+                </ul>
+
+                <h3>Build from Source</h3>
+                <pre><code>git clone https://github.com/your-org/project_manager.git
+cd project_manager
+cargo build --release</code></pre>
+
+                <p>The compiled binary will be available at <code>target/release/project_manager.exe</code> (or <code>project_manager</code> on Unix).</p>
+
+                <h3>Using the GNU Toolchain on Windows</h3>
+                <p>If you do not have MSVC installed, you can use the GNU toolchain:</p>
+                <pre><code>rustup toolchain install stable-x86_64-pc-windows-gnu
+rustup default stable-x86_64-pc-windows-gnu
+cargo build</code></pre>
+            </div>
+        </section>
+
+        <section id="usage">
+            <div class="container">
+                <h2>Usage</h2>
+                <p>The CLI exposes three subcommands. Run <code>project_manager --help</code> to see the full help text.</p>
+
+                <pre><code>project_manager.exe [OPTIONS] &lt;COMMAND&gt;
+
+Commands:
+  init       Initialize and detect the project environment
+  run        Execute a shell command
+  config     Get or set configuration values
+  help       Print help information</code></pre>
+
+                <h3>Global Options</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Option</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>-h, --help</code></td>
+                            <td>Print help for the CLI or a specific subcommand</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Subcommand Reference</h3>
+
+                <h4><code>init</code></h4>
+                <p>Detects and prints the current environment information.</p>
+                <pre><code>project_manager init
+
+# Output:
+# OS: Windows
+# Arch: x86_64
+# Project root: C:\path\to\project</code></pre>
+
+                <h4><code>run</code></h4>
+                <p>Executes an arbitrary command with optional arguments.</p>
+                <pre><code>project_manager run cargo build --release
+project_manager run python script.py</code></pre>
+
+                <h4><code>config</code></h4>
+                <p>Reads or writes configuration values from a JSON file.</p>
+                <pre><code>project_manager config key1 value1   # Set a value
+project_manager config key1           # Get a value</code></pre>
+            </div>
+        </section>
+
+        <section id="configuration">
+            <div class="container">
+                <h2>Configuration</h2>
+                <p>The tool supports a JSON configuration file. The structure is defined by the <code>Conf</code> struct in the <code>terminal</code> module.</p>
+
+                <h3>Config File Format</h3>
+                <pre><code>{
+  "bool_cmd": ["flag1", "flag2"],
+  "opt_cmd": ["option_a", "option_b"],
+  "key_val_cmd": {
+    "editor": "vim",
+    "theme": "dark"
+  }
+}</code></pre>
+
+                <h3>Configuration Fields</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>bool_cmd</code></td>
+                            <td><code>Vec&lt;String&gt;</code></td>
+                            <td>Boolean-style flags</td>
+                        </tr>
+                        <tr>
+                            <td><code>opt_cmd</code></td>
+                            <td><code>Vec&lt;String&gt;</code></td>
+                            <td>Optional command flags</td>
+                        </tr>
+                        <tr>
+                            <td><code>key_val_cmd</code></td>
+                            <td><code>HashMap&lt;String, String&gt;</code></td>
+                            <td>Key-value configuration pairs</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>Load configuration programmatically using <code>terminal::load_config(path)</code>.</p>
+            </div>
+        </section>
+
+        <section id="examples">
+            <div class="container">
+                <h2>Examples</h2>
+                <h3>Initialize a New Project</h3>
+                <pre><code>project_manager init
+# Output:
+# OS: Linux
+# Arch: x86_64
+# Project root: /home/user/my-project</code></pre>
+
+                <h3>Run a Build Command</h3>
+                <pre><code>project_manager run cargo test</code></pre>
+
+                <h3>Set and Retrieve Config</h3>
+                <pre><code>project_manager config language Rust
+project_manager config language
+# Output: Rust</code></pre>
+            </div>
+        </section>
+
+        <section id="development">
+            <div class="container">
+                <h2>Development</h2>
+                <p>Contributions are welcome. The project is built with Rust 2024 edition and uses standard Cargo workflows.</p>
+
+                <h3>Project Structure</h3>
+                <pre><code>project_manager/
+├── Cargo.toml
+├── src/
+│   ├── main.rs          # Binary entry point
+│   ├── lib.rs           # Module declarations
+│   ├── init/
+│   │   └── mod.rs       # Environment initialization
+│   ├── os/
+│   │   └── mod.rs       # OS detection and file I/O
+│   ├── process/
+│   │   └── mod.rs       # Shell command execution
+│   └── terminal/
+│       └── mod.rs       # CLI parsing and configuration
+└── target/</code></pre>
+
+                <h3>Building and Testing</h3>
+                <pre><code>cargo check          # Type-check without linking
+cargo build          # Debug build
+cargo build --release  # Optimized release build
+cargo run -- --help  # Run with CLI arguments</code></pre>
+
+                <h3>Code Conventions</h3>
+                <ul>
+                    <li>Use <code>rustfmt</code> for formatting</li>
+                    <li>Follow standard Rust naming conventions (snake_case)</li>
+                    <li>Prefer <code>Result</code> over panics for recoverable errors</li>
+                    <li>Keep modules focused on a single responsibility</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Project Manager &copy; 2024 | Built with Rust</p>
+        </div>
+    </footer>
+</body>
+</html>
