@@ -248,6 +248,7 @@
             <p style="margin-top: 10px;">
                 <span class="badge badge-stable">Stable</span>
                 <span class="badge badge-rust">Rust 2024</span>
+                <span class="badge" style="background-color: rgba(210, 153, 34, 0.2); color: #ffa657; border: 1px solid rgba(210, 153, 34, 0.4);">Create + Build + Debug</span>
             </p>
         </div>
     </header>
@@ -260,6 +261,9 @@
                 <li><a href="#modules">Modules</a></li>
                 <li><a href="#installation">Installation</a></li>
                 <li><a href="#usage">Usage</a></li>
+                <li><a href="#create">Create</a></li>
+                <li><a href="#build">Build</a></li>
+                <li><a href="#debug">Debug</a></li>
                 <li><a href="#configuration">Configuration</a></li>
                 <li><a href="#examples">Examples</a></li>
                 <li><a href="#development">Development</a></li>
@@ -280,6 +284,10 @@
                     <li>Structured CLI with subcommands using <code>clap</code> derive macros</li>
                     <li>Shell command execution with stdout/stderr passthrough</li>
                     <li>JSON configuration loading and key-value management</li>
+                    <li><strong>Create</strong> projects from templates: JS, TS, C++, C, Android/Kotlin</li>
+                    <li><strong>Build</strong> projects with automatic dependency installation</li>
+                    <li><strong>Debug</strong> all project types including Android over ADB/JDWP</li>
+                    <li>Interactive project type and template selection</li>
                     <li>Minimal, zero-configuration startup</li>
                     <li>Written in Rust for safety, speed, and portability</li>
                 </ul>
@@ -295,6 +303,9 @@
   ├── init::init()          # Environment detection and bootstrapping
   └── terminal::cli()       # CLI parsing and command dispatch
         ├── Commands::Init
+        ├── Commands::Create ─► project::scaffold_project(type, template)
+        ├── Commands::Build  ─► utils::ensure_command() + process::stream_command()
+        ├── Commands::Debug  ─► utils::get_connected_devices() + adb/jdwp
         ├── Commands::Run     └─► process::main(cmd)
         └── Commands::Config
               └── load_config()</div>
@@ -329,6 +340,14 @@
                             <td>Serialization and deserialization of configuration data</td>
                         </tr>
                         <tr>
+                            <td><code>dialoguer</code></td>
+                            <td>Interactive prompts for project creation</td>
+                        </tr>
+                        <tr>
+                            <td><code>regex</code></td>
+                            <td>Pattern matching for project type detection</td>
+                        </tr>
+                        <tr>
                             <td><code>json</code></td>
                             <td>Legacy JSON utilities (available for future use)</td>
                         </tr>
@@ -354,7 +373,17 @@
 
                 <div class="module-card">
                     <h4>process</h4>
-                    <p>Executes external commands. Accepts a vector of strings representing the program and its arguments, spawns the process via <code>std::process::Command</code>, and streams output directly to the terminal.</p>
+                    <p>Executes external commands. Accepts a vector of strings representing the program and its arguments, spawns the process via <code>std::process::Command</code>, and streams output directly to the terminal. Also provides <code>stream_command</code> for real-time passthrough during builds.</p>
+                </div>
+
+                <div class="module-card">
+                    <h4>project</h4>
+                    <p>Handles project type detection and template scaffolding. Detects JS, TS, C++, C, Android, and Rust projects by inspecting the filesystem and CMake/Gradle manifests. Provides template generators for <code>create</code> command.</p>
+                </div>
+
+                <div class="module-card">
+                    <h4>utils</h4>
+                    <p>Provides utility functions for dependency checking and auto-installation. Validates presence of pnpm, Node.js, CMake, GCC/G++, Gradle, Java JDK, ADB, and offers automated install prompts across Windows, macOS, Linux, and Termux (Android).</p>
                 </div>
 
                 <div class="module-card">
@@ -386,18 +415,29 @@ cargo build --release</code></pre>
                 <pre><code>rustup toolchain install stable-x86_64-pc-windows-gnu
 rustup default stable-x86_64-pc-windows-gnu
 cargo build</code></pre>
+
+                <h3>Termux (Android)</h3>
+                <p>Build and run from Termux on Android devices:</p>
+                <pre><code>pkg install rust git
+git clone https://github.com/your-org/project_manager.git
+cd project_manager
+cargo build --release</code></pre>
+                <p>The tool automatically detects Termux and uses <code>pkg</code> for dependency installation.</p>
             </div>
         </section>
 
         <section id="usage">
             <div class="container">
                 <h2>Usage</h2>
-                <p>The CLI exposes three subcommands. Run <code>project_manager --help</code> to see the full help text.</p>
+            <p>The CLI exposes six subcommands. Run <code>project_manager --help</code> to see the full help text.</p>
 
                 <pre><code>project_manager.exe [OPTIONS] &lt;COMMAND&gt;
 
 Commands:
   init       Initialize and detect the project environment
+  create     Create a new project from templates
+  build      Build the current project
+  debug      Debug the current project
   run        Execute a shell command
   config     Get or set configuration values
   help       Print help information</code></pre>
@@ -425,9 +465,25 @@ Commands:
                 <pre><code>project_manager init
 
 # Output:
-# OS: Windows
+# OS: Linux
 # Arch: x86_64
-# Project root: C:\path\to\project</code></pre>
+# Project root: /home/user/my-project</code></pre>
+
+                <h4><code>create</code></h4>
+                <p>Creates a new project from an interactive template selector.</p>
+                <pre><code>project_manager create
+project_manager create my_project --type js --template vite
+project_manager create --list-templates</code></pre>
+
+                <h4><code>build</code></h4>
+                <p>Builds the current project with automatic dependency installation.</p>
+                <pre><code>project_manager build
+project_manager build --release</code></pre>
+
+                <h4><code>debug</code></h4>
+                <p>Debugs the current project using the appropriate debugger or runner.</p>
+                <pre><code>project_manager debug
+project_manager debug --port 9229</code></pre>
 
                 <h4><code>run</code></h4>
                 <p>Executes an arbitrary command with optional arguments.</p>
@@ -438,6 +494,190 @@ project_manager run python script.py</code></pre>
                 <p>Reads or writes configuration values from a JSON file.</p>
                 <pre><code>project_manager config key1 value1   # Set a value
 project_manager config key1           # Get a value</code></pre>
+            </div>
+        </section>
+
+        <section id="create">
+            <div class="container">
+                <h2>Create</h2>
+                <p>The <code>create</code> command scaffolds a new project from an interactive template system.</p>
+
+                <h3>Supported Project Types</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Template</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>js</code></td>
+                            <td><code>basic</code>, <code>node</code>, <code>express</code>, <code>vite</code></td>
+                            <td>JavaScript projects with Node.js support</td>
+                        </tr>
+                        <tr>
+                            <td><code>ts</code></td>
+                            <td><code>basic</code>, <code>node</code>, <code>react</code>, <code>vite</code></td>
+                            <td>TypeScript projects with strict compilation</td>
+                        </tr>
+                        <tr>
+                            <td><code>cpp</code></td>
+                            <td><code>basic</code>, <code>lib</code>, <code>exec</code></td>
+                            <td>C++ projects with CMake build system</td>
+                        </tr>
+                        <tr>
+                            <td><code>c</code></td>
+                            <td><code>basic</code>, <code>lib</code>, <code>exec</code></td>
+                            <td>C projects with CMake build system</td>
+                        </tr>
+                        <tr>
+                            <td><code>android</code></td>
+                            <td><code>basic</code>, <code>compose</code>, <code>mvvm</code></td>
+                            <td>Android Kotlin projects with Gradle</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Usage</h3>
+                <pre><code># Interactive project creation (prompts for type and template)
+project_manager create
+
+# Create with specific type and template
+project_manager create my_app --type ts --template react
+
+# List all available templates
+project_manager create --list-templates</code></pre>
+
+                <h3>Example: Create a Vite TypeScript project</h3>
+                <pre><code>project_manager create my_ts_app --type ts --template vite</code></pre>
+
+                <h3>After Creation</h3>
+                <p>After the project is scaffolded, run the suggested next steps:</p>
+                <ul>
+                    <li><strong>JS/TS:</strong> <code>pnpm install</code> then <code>pnpm run dev</code></li>
+                    <li><strong>C/C++:</strong> <code>mkdir build && cd build && cmake .. && cmake --build .</code></li>
+                    <li><strong>Android:</strong> <code>./gradlew assembleDebug</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="build">
+            <div class="container">
+                <h2>Build</h2>
+                <p>The <code>build</code> command builds the current project and automatically installs missing dependencies.</p>
+
+                <h3>Build Behavior by Project Type</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Type</th>
+                            <th>Build Tool</th>
+                            <th>Auto-Installed Dependencies</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>JavaScript / TypeScript</td>
+                            <td>pnpm / npm</td>
+                            <td>pnpm, Node.js</td>
+                        </tr>
+                        <tr>
+                            <td>C / C++</td>
+                            <td>CMake + Make</td>
+                            <td>CMake, GCC/G++, Make</td>
+                        </tr>
+                        <tr>
+                            <td>Android</td>
+                            <td>Gradle</td>
+                            <td>Java JDK, Gradle, ADB</td>
+                        </tr>
+                        <tr>
+                            <td>Rust</td>
+                            <td>Cargo</td>
+                            <td>None (uses Rust toolchain)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Usage</h3>
+                <pre><code># Debug build
+project_manager build
+
+# Release build
+project_manager build --release</code></pre>
+
+                <h3>How It Works</h3>
+                <ol>
+                    <li>Detects the project type from the current directory</li>
+                    <li>Checks for required build tools</li>
+                    <li>If a tool is missing, prompts to install it automatically</li>
+                    <li>Runs the appropriate build command</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="debug">
+            <div class="container">
+                <h2>Debug</h2>
+                <p>The <code>debug</code> command launches the appropriate debugger or runner for the current project.</p>
+
+                <h3>Debug Behavior by Project Type</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Type</th>
+                            <th>Debugger</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>JavaScript / TypeScript</td>
+                            <td>Node.js <code>--inspect</code></td>
+                            <td>Connect via Chrome DevTools</td>
+                        </tr>
+                        <tr>
+                            <td>C / C++</td>
+                            <td>GDB (MI2)</td>
+                            <td>Connect via IDE or gdb client</td>
+                        </tr>
+                        <tr>
+                            <td>Android</td>
+                            <td>ADB + JDWP</td>
+                            <td>Forward JDWP port to local PC</td>
+                        </tr>
+                        <tr>
+                            <td>Rust</td>
+                            <td>GDB / LLDB</td>
+                            <td>Uses rust-gdb or rust-lldb</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Usage</h3>
+                <pre><code># Debug on default port
+project_manager debug
+
+# Debug on specific port
+project_manager debug --port 9229</code></pre>
+
+                <h3>Android Debugging</h3>
+                <p>For Android debugging, the tool:</p>
+                <ol>
+                    <li>Checks for connected devices via <code>adb devices</code></li>
+                    <li>Prompts you to select a device if multiple are connected</li>
+                    <li>Forwards the JDWP port to your local machine</li>
+                    <li>Attaches the debugger to the running app</li>
+                </ol>
+
+                <h3>Prerequisites for Android</h3>
+                <ul>
+                    <li>Enable <strong>Developer Options</strong>: Settings &gt; About phone &gt; Tap Build number 7 times</li>
+                    <li>Enable <strong>USB Debugging</strong>: Settings &gt; Developer options &gt; USB debugging</li>
+                    <li>Connect device via USB with ADB drivers installed</li>
+                </ul>
             </div>
         </section>
 
@@ -498,6 +738,31 @@ project_manager config key1           # Get a value</code></pre>
 # Arch: x86_64
 # Project root: /home/user/my-project</code></pre>
 
+                <h3>Create a TypeScript Vite Project</h3>
+                <pre><code>project_manager create my_app --type ts --template vite</code></pre>
+
+                <h3>Build a C++ Project</h3>
+                <pre><code>cd my_cpp_project
+project_manager build
+# Output:
+# Detected project type: Cpp
+# Running CMake...
+# Building...</code></pre>
+
+                <h3>Build for Release</h3>
+                <pre><code>project_manager build --release</code></pre>
+
+                <h3>Debug Android App</h3>
+                <pre><code>project_manager debug
+# Output:
+# Debugging on device: emulator-5554
+# Forwarding JDWP port...
+# Connected JDWP on port 5037</code></pre>
+
+                <h3>Debug Node.js Application</h3>
+                <pre><code>project_manager debug --port 9229
+# Opens Node.js inspector on port 9229</code></pre>
+
                 <h3>Run a Build Command</h3>
                 <pre><code>project_manager run cargo test</code></pre>
 
@@ -525,8 +790,12 @@ project_manager config language
 │   │   └── mod.rs       # OS detection and file I/O
 │   ├── process/
 │   │   └── mod.rs       # Shell command execution
+│   ├── project/
+│   │   └── mod.rs       # Project type detection and templates
+│   ├── utils/
+│   │   └── mod.rs       # Dependency checking and installation
 │   └── terminal/
-│       └── mod.rs       # CLI parsing and configuration
+│       └── mod.rs       # CLI parsing, create/build/debug
 └── target/</code></pre>
 
                 <h3>Building and Testing</h3>

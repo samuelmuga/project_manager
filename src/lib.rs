@@ -1,4 +1,6 @@
-pub mod terminal;
+pub mod init;
 pub mod os;
 pub mod process;
-pub mod init;
+pub mod project;
+pub mod terminal;
+pub mod utils;

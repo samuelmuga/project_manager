@@ -1,6 +1,6 @@
+use os_info::Type;
 use std::fs;
 use std::io::{self, Write};
-use os_info::Type;
 
 #[derive(Debug, Clone)]
 pub struct Env {
