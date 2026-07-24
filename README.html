@@ -558,7 +558,7 @@ project_manager create --list-templates</code></pre>
                 <ul>
                     <li><strong>JS/TS:</strong> <code>pnpm install</code> then <code>pnpm run dev</code></li>
                     <li><strong>C/C++:</strong> <code>mkdir build && cd build && cmake .. && cmake --build .</code></li>
-                    <li><strong>Android:</strong> <code>./gradlew assembleDebug</code></li>
+                    <li><strong>Android:</strong> <code>gradle :app:assembleDebug</code></li>
                 </ul>
             </div>
         </section>
@@ -799,10 +799,15 @@ project_manager config language
 └── target/</code></pre>
 
                 <h3>Building and Testing</h3>
-                <pre><code>cargo check          # Type-check without linking
-cargo build          # Debug build
-cargo build --release  # Optimized release build
-cargo run -- --help  # Run with CLI arguments</code></pre>
+                <pre><code>cargo check              # Type-check without linking
+cargo build              # Debug build
+cargo build --release    # Optimized release build
+cargo run -- --help      # Run with CLI arguments</code></pre>
+
+                <h3>Testing Templates</h3>
+                <p>Run the automated template test suite to verify all project types build correctly:</p>
+                <pre><code>cd test_projects
+powershell -ExecutionPolicy Bypass -File ..\test_all.ps1</code></pre>
 
                 <h3>Code Conventions</h3>
                 <ul>

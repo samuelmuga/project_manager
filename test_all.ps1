@@ -50,7 +50,68 @@ function Test-Template {
 
 $results = @()
 
+$results += Test-Template -Name 'JsBasic' -Type 'js' -Template 'basic' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'JsNode' -Type 'js' -Template 'node' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'JsExpress' -Type 'js' -Template 'express' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'JsVite' -Type 'js' -Template 'vite' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'TsBasic' -Type 'ts' -Template 'basic' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'TsNode' -Type 'ts' -Template 'node' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'TsReact' -Type 'ts' -Template 'react' -Build {
+    pnpm install
+    pnpm run build
+}
+
+$results += Test-Template -Name 'TsVite' -Type 'ts' -Template 'vite' -Build {
+    pnpm install
+    pnpm run build
+}
+
 $results += Test-Template -Name 'CppBasic' -Type 'cpp' -Template 'basic' -Build {
+    mkdir build | Out-Null
+    Set-Location build
+    cmake ..
+    cmake --build .
+}
+
+$results += Test-Template -Name 'CppLib' -Type 'cpp' -Template 'lib' -Build {
+    mkdir build | Out-Null
+    Set-Location build
+    cmake ..
+    cmake --build .
+}
+
+$results += Test-Template -Name 'CppExec' -Type 'cpp' -Template 'exec' -Build {
+    mkdir build | Out-Null
+    Set-Location build
+    cmake ..
+    cmake --build .
+}
+
+$results += Test-Template -Name 'CBasic' -Type 'c' -Template 'basic' -Build {
     mkdir build | Out-Null
     Set-Location build
     cmake ..
@@ -81,30 +142,6 @@ $results += Test-Template -Name 'AndroidCompose' -Type 'android' -Template 'comp
 
 $results += Test-Template -Name 'AndroidMvvm' -Type 'android' -Template 'mvvm' -Build {
     gradle :app:assembleDebug
-}
-
-$results += Test-Template -Name 'JsVite' -Type 'js' -Template 'vite' -Build {
-    pnpm install
-    pnpm run build
-}
-
-$results += Test-Template -Name 'TsReact' -Type 'ts' -Template 'react' -Build {
-    pnpm install
-    pnpm run build
-}
-
-$results += Test-Template -Name 'CppExec' -Type 'cpp' -Template 'exec' -Build {
-    mkdir build | Out-Null
-    Set-Location build
-    cmake ..
-    cmake --build .
-}
-
-$results += Test-Template -Name 'CLib' -Type 'c' -Template 'lib' -Build {
-    mkdir build | Out-Null
-    Set-Location build
-    cmake ..
-    cmake --build .
 }
 
 Write-Host "`n==== SUMMARY ====" -ForegroundColor Yellow
