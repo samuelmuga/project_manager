@@ -219,6 +219,7 @@ fn scaffold_ts(name: &str, template: &str) -> Result<(), Box<dyn std::error::Err
         format!("{}/tsconfig.json", name),
         r#"{"compilerOptions":{"target":"ES2020","module":"commonjs","strict":true,"outDir":"./dist"}}"#,
     )?;
+    fs::create_dir_all(format!("{}/src", name))?;
     fs::write(
         format!("{}/src/index.ts", name),
         match template {
@@ -235,7 +236,7 @@ fn scaffold_cpp(name: &str, _template: &str) -> Result<(), Box<dyn std::error::E
     fs::write(
         format!("{}/CMakeLists.txt", name),
         format!(
-            r#"cmake_minimum_required(VERSION 3.15) project({} CXX) set(CMAKE_CXX_STANDARD 17) add_executable({} src/main.cpp)"#,
+            "cmake_minimum_required(VERSION 3.15)\nproject({} CXX)\nset(CMAKE_CXX_STANDARD 17)\nadd_executable({} src/main.cpp)\n",
             name, name
         ),
     )?;
@@ -251,7 +252,7 @@ fn scaffold_c(name: &str, _template: &str) -> Result<(), Box<dyn std::error::Err
     fs::write(
         format!("{}/CMakeLists.txt", name),
         format!(
-            r#"cmake_minimum_required(VERSION 3.15) project({} C) add_executable({} src/main.c)"#,
+            "cmake_minimum_required(VERSION 3.15)\nproject({} C)\nadd_executable({} src/main.c)\n",
             name, name
         ),
     )?;
@@ -263,42 +264,334 @@ fn scaffold_c(name: &str, _template: &str) -> Result<(), Box<dyn std::error::Err
 }
 
 fn scaffold_android(name: &str, template: &str) -> Result<(), Box<dyn std::error::Error>> {
-    fs::create_dir_all(format!("{}/app/src/main/java/com/example/{}", name, name))?;
+    let pkg_dir = format!("{}/app/src/main/java/com/example/{}", name, name);
+    fs::create_dir_all(pkg_dir.clone())?;
     fs::create_dir_all(format!("{}/app/src/main/res/layout", name))?;
+    fs::create_dir_all(format!("{}/app/src/main/res/values", name))?;
     fs::create_dir_all(format!("{}/gradle/wrapper", name))?;
+    fs::create_dir_all(format!("{}/ui", pkg_dir))?;
+    fs::create_dir_all(format!("{}/data/repository", pkg_dir))?;
+    fs::create_dir_all(format!("{}/data/model", pkg_dir))?;
 
-    let build_gradle = r#"plugins { id 'com.android.application' id 'org.jetbrains.kotlin.android' } android { namespace 'com.example.app' compileSdk 34 defaultConfig { applicationId 'com.example.app' minSdk 24 targetSdk 34 versionCode 1 versionName '1.0' } buildTypes { release { minifyEnabled false } } } dependencies { implementation 'androidx.core:core-ktx:1.12.0' implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2' }"#;
+    let settings_gradle = format!("rootProject.name = '{}'\ninclude ':app'\n", name);
+    fs::write(format!("{}/settings.gradle", name), settings_gradle)?;
 
-    let main_kt = match template {
-        "compose" => {
-            r#"package com.example.app; import android.os.Bundle; import androidx.activity.ComponentActivity; import androidx.activity.compose.setContent; import androidx.compose.material3.*; class MainActivity : ComponentActivity() { override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { MaterialTheme { Surface { Text(\"Hello Compose\") } } } } }"#
+    let gradle_properties = "android.useAndroidX=true\nandroid.enableJetifier=true\n";
+    fs::write(format!("{}/gradle.properties", name), gradle_properties)?;
+
+    let root_build_gradle = r#"buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.3.0'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+"#;
+    fs::write(format!("{}/build.gradle", name), root_build_gradle)?;
+
+    let app_build_gradle = if template == "compose" {
+        r#"apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace 'com.example.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        "mvvm" => {
-            r#"package com.example.app; import android.os.Bundle; import androidx.appcompat.app.AppCompatActivity; class MainActivity : AppCompatActivity() { override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContentView(R.layout.activity_main); } }"#
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.6.10'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.2'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.compose.ui:ui:1.6.4'
+    implementation 'androidx.compose.ui:ui-graphics:1.6.4'
+    implementation 'androidx.compose.ui:ui-tooling-preview:1.6.4'
+    implementation 'androidx.compose.material3:material3:1.2.0'
+}
+"#
+    } else {
+        r#"apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace 'com.example.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        _ => {
-            r#"package com.example.app; import android.os.Bundle; import androidx.appcompat.app.AppCompatActivity; class MainActivity : AppCompatActivity() { override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContentView(R.layout.activity_main); } }"#
-        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity-ktx:1.8.0'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.2'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+}
+"#
     };
+    fs::write(format!("{}/app/build.gradle", name), app_build_gradle)?;
 
-    fs::write(format!("{}/app/build.gradle", name), build_gradle)?;
-    fs::write(
-        format!(
-            "{}/app/src/main/java/com/example/{}/MainActivity.kt",
-            name, name
-        ),
-        main_kt,
-    )?;
-    fs::write(
-        format!("{}/settings.gradle", name),
-        "rootProject.name = 'app'",
-    )?;
-
-    let manifest = r#"<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:label=\"app\" android:theme=\"@android:style/Theme.Holo.Light\"></application></manifest>"#;
+    let manifest = r#"<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:label="app"
+        android:theme="@style/Theme.AppCompat.Light">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>"#;
     fs::write(
         format!("{}/app/src/main/AndroidManifest.xml", name),
         manifest,
     )?;
+
+    let strings = r#"<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">app</string>
+    <string name="title">MVVM Demo</string>
+    <string name="hint">Enter text</string>
+    <string name="save">Save</string>
+</resources>"#;
+    fs::write(
+        format!("{}/app/src/main/res/values/strings.xml", name),
+        strings,
+    )?;
+
+    let themes = r#"<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AppCompat.Light" parent="Theme.AppCompat.Light.DarkActionBar" />
+</resources>"#;
+    fs::write(
+        format!("{}/app/src/main/res/values/themes.xml", name),
+        themes,
+    )?;
+
+    let activity_main = r#"<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/editText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint" />
+
+    <Button
+        android:id="@+id/buttonSave"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/save"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+</LinearLayout>"#;
+    fs::write(
+        format!("{}/app/src/main/res/layout/activity_main.xml", name),
+        activity_main,
+    )?;
+
+    if template == "compose" {
+        let main_kt = r#"package com.example.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                Surface {
+                    Text("Hello Compose")
+                }
+            }
+        }
+    }
+}"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/MainActivity.kt", name, name),
+            main_kt,
+        )?;
+    } else if template == "mvvm" {
+        let main_activity = r#"package com.example.app
+
+import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import com.example.app.databinding.ActivityMainBinding
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private val viewModel: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.buttonSave.setOnClickListener {
+            val text = binding.editText.text.toString()
+            viewModel.saveText(text)
+        }
+
+        viewModel.savedText.observe(this) { text ->
+            binding.textView.text = text ?: "No saved text"
+        }
+    }
+}"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/MainActivity.kt", name, name),
+            main_activity,
+        )?;
+
+        let main_view_model = r#"package com.example.app.ui
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+
+class MainViewModel : ViewModel() {
+    private val _savedText = MutableLiveData<String?>()
+    val savedText: LiveData<String?> = _savedText
+
+    fun saveText(text: String) {
+        _savedText.value = text
+    }
+}"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/ui/MainViewModel.kt", name, name),
+            main_view_model,
+        )?;
+
+        let main_repository = r#"package com.example.app.data.repository
+
+class MainRepository {
+    fun saveText(text: String): String {
+        return text
+    }
+}"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/data/repository/MainRepository.kt", name, name),
+            main_repository,
+        )?;
+
+        let item_model = r#"package com.example.app.data.model
+
+data class Item(val id: Int, val text: String)
+"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/data/model/Item.kt", name, name),
+            item_model,
+        )?;
+    } else {
+        let main_kt = r#"package com.example.app
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+    }
+}"#;
+        fs::write(
+            format!("{}/app/src/main/java/com/example/{}/MainActivity.kt", name, name),
+            main_kt,
+        )?;
+    }
 
     Ok(())
 }

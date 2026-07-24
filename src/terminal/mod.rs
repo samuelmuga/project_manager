@@ -14,7 +14,15 @@ use std::process::Command;
 
 #[derive(Parser, Debug)]
 #[command(name = "project_manager")]
-#[command(about = "A simple project manager", long_about = None)]
+#[command(
+    about = "A multi-language project manager for scaffolding, building, and debugging projects.",
+    long_about = Some(
+        "project_manager simplifies cross-language development workflows.\n\n\
+         Supported languages: JavaScript, TypeScript, C, C++, Android/Kotlin, and Rust.\n\n\
+         Use subcommands to initialize projects, create new ones from templates, build,\n\
+         run commands, and debug across all supported ecosystems."
+    )
+)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Commands,
@@ -22,28 +30,82 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
+    #[command(about = "Initialize the project manager environment and configuration.")]
     Init,
+
+    #[command(about = "Run a shell command within the project environment.", long_about = Some(
+        "Executes the provided command using the project's configured toolchain.\n\n\
+         Example:\n  \
+         project_manager run npm test\n  \
+         project_manager run cargo check"
+    ))]
     Run {
+        #[arg(help = "The command and its arguments to execute.")]
         cmd: Vec<String>,
     },
+
+    #[command(about = "Read or write project configuration values.", long_about = Some(
+        "Manages project configuration stored in project_manager.json.\n\n\
+         When only KEY is provided, displays its current value.\n\
+         When both KEY and VALUE are provided, sets the configuration value."
+    ))]
     Config {
+        #[arg(help = "The configuration key to read or write.")]
         key: Option<String>,
+        #[arg(help = "The value to assign to the configuration key.")]
         value: Option<String>,
     },
+
+    #[command(about = "Create a new project from a template.", long_about = Some(
+        "Scaffolds a new project directory with the specified name and template.\n\n\
+         Supported types: js, ts, cpp, c, android\n\n\
+         If --type or --template are omitted, you will be prompted interactively.\n\n\
+         Examples:\n  \
+         project_manager create my-app --type js\n  \
+         project_manager create my-lib --type cpp --template static-lib\n  \
+         project_manager create --list-templates"
+    ))]
     Create {
+        #[arg(help = "The name of the project directory to create.")]
         name: Option<String>,
-        #[arg(short, long)]
+
+        #[arg(short, long, help = "Project language type (js, ts, cpp, c, android).")]
         r#type: Option<String>,
+
+        #[arg(help = "Template name to use for the selected project type.")]
         template: Option<String>,
-        #[arg(long)]
+
+        #[arg(long, help = "List all available templates for every supported type.")]
         list_templates: bool,
     },
+
+    #[command(about = "Build the current project.", long_about = Some(
+        "Detects the project type in the current directory and builds it.\n\n\
+         Supported build flows:\n  \
+         - JS/TS: pnpm install && pnpm run build (with --release for production)\n  \
+         - C/C++: CMake configure && cmake --build .\n  \
+         - Android: ./gradlew assembleDebug\n  \
+         - Rust: cargo build [--release]\n\n\
+         Example:\n  \
+         project_manager build --release"
+    ))]
     Build {
-        #[arg(short, long)]
+        #[arg(short, long, help = "Build the project in release mode where supported.")]
         release: bool,
     },
+
+    #[command(about = "Debug the current project.", long_about = Some(
+        "Starts a debugger for the project in the current directory.\n\n\
+         Supported debug flows:\n  \
+         - JS/TS: Node.js --inspect on a default or custom port\n  \
+         - C/C++: GDB (requires gdb)\n  \
+         - Android: JDWP forward over ADB to a connected device\n  \
+         - Rust: rust-gdb or lldb\n\n\
+         Example:\n  \
+         project_manager debug --port 9229"
+    ))]
     Debug {
-        #[arg(short, long)]
+        #[arg(short, long, help = "Port number for the debugger to listen on.")]
         port: Option<u16>,
     },
 }
@@ -329,13 +391,8 @@ fn build_android() {
     }
 
     println!("Building Android project...");
-    let gradle_cmd = if cfg!(target_os = "windows") {
-        "gradlew.bat"
-    } else {
-        "./gradlew"
-    };
 
-    if let Err(e) = stream_command(vec![gradle_cmd.into(), "assembleDebug".into()]) {
+    if let Err(e) = stream_command(vec!["gradle".into(), ":app:assembleDebug".into()]) {
         eprintln!("Gradle build failed: {}", e);
     }
 }
